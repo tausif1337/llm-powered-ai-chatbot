@@ -1,148 +1,110 @@
 # Deployment
 
-Frontend on Vercel, backend on Render. The frontend is live; the backend needs a
-Render account, and the steps below are the whole job.
+Frontend on Vercel, backend on a VPS. The two halves deploy independently.
 
-## Current state
-
-| Piece | Where | Status |
+| Piece | Where | URL |
 |---|---|---|
-| Frontend | https://llm-powered-ai-chatbot-tausifs-projects.vercel.app | live |
-| Backend | Render (blueprint in `render.yaml`) | not deployed yet |
+| Frontend | Vercel (auto-deploys from `main`, root dir `frontend/`) | https://chatbot.technicalbind.com |
+| Backend + DB | VPS `72.62.124.221` | https://chatbot.devtechguru.cloud |
 
-Until the backend exists, the site loads and routes correctly but sign-in fails.
+## Why the backend is not containerised
 
-## Deploying the backend to Render
+The VPS is a shared CloudPanel host already running several production sites
+(nginx on :80/:443, four PHP-FPM versions, Varnish, MySQL, PostgreSQL, Redis, and
+other Python apps on 8001/8010/8011/8012). Installing Docker there would add
+iptables rules to a live box for no benefit. This deployment instead follows the
+conventions already on the host:
 
-1. **Create the services.** Go to <https://dashboard.render.com/blueprints>, choose
-   *New Blueprint Instance*, and pick `tausif1337/llm-powered-ai-chatbot`. Render reads
-   `render.yaml` and creates the web service, a Postgres database and a Redis instance.
-   `DATABASE_URL` and `REDIS_URL` are wired automatically.
+- systemd unit running gunicorn with uvicorn workers on `127.0.0.1:8020`
+- a CloudPanel nginx vhost in front, terminating TLS
+- the host's existing PostgreSQL (dedicated `chatbot` database and role)
+- the host's existing Redis, on **db 9** — db 6 belongs to another app
 
-2. **Set the five secrets** Render deliberately does not sync. In the service's
-   *Environment* tab:
+ASGI is not optional: the chat endpoint streams, and a sync worker would hold a
+thread for the whole generation.
 
-   | Variable | Value |
-   |---|---|
-   | `GEMINI_API_KEY` | your key from <https://aistudio.google.com/apikey> |
-   | `ALLOWED_HOSTS` | the Render hostname, e.g. `chatbot-backend.onrender.com` |
-   | `CORS_ALLOWED_ORIGINS` | `https://llm-powered-ai-chatbot-tausifs-projects.vercel.app` |
-   | `CSRF_TRUSTED_ORIGINS` | same as above |
-   | `FRONTEND_URL` | same as above |
-
-   Paste the Gemini key into the dashboard only. Never commit it.
-
-3. **Deploy.** Render builds `backend/Dockerfile`, runs
-   `python manage.py migrate --noinput` as a pre-deploy step, then starts gunicorn with
-   uvicorn workers. Confirm it is healthy:
-
-   ```bash
-   curl https://<your-service>.onrender.com/readyz/
-   # {"status": "ok", "checks": {"database": "ok", "cache": "ok"}}
-   ```
-
-4. **Point the frontend at it.**
-
-   ```bash
-   cd frontend
-   vercel env add VITE_API_BASE_URL production   # https://<your-service>.onrender.com
-   vercel deploy --prod
-   ```
-
-   `VITE_API_BASE_URL` is read at build time, so the frontend must be rebuilt after
-   setting it.
-
-5. **Check it end to end.** Register an account on the Vercel URL and send a message.
-   If the reply streams, everything is wired.
-
-### Note on Render's free tier
-
-A free instance sleeps after inactivity and takes ~50s to wake. That cold start lands
-on the first chat request and will look like a hang. `render.yaml` therefore specifies
-the `starter` plan; drop to free only if you accept that behaviour.
-
-## Vercel notes
-
-`frontend/vercel.json` rewrites every non-asset path to `index.html`, which is what
-makes a deep link like `/c/<uuid>` survive a refresh instead of 404ing. It also sets
-`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy`,
-and marks hashed assets immutable.
-
-Deployment Protection is disabled on this project so the site is publicly reachable.
-Re-enable it in *Project Settings -> Deployment Protection* if you want it private.
-
-## Runtime
-
-ASGI is required -- the chat endpoint streams.
+## Layout on the server
 
 ```
-gunicorn config.asgi:application \
-  --worker-class uvicorn.workers.UvicornWorker \
-  --bind 0.0.0.0:8000 --workers 4 \
-  --timeout 120 --graceful-timeout 60
+/home/chatbot/app                  git checkout (public repo, no deploy key needed)
+/home/chatbot/app/.env             secrets, 0600, owned by chatbot
+/home/chatbot/app/.venv            virtualenv
+/home/chatbot/logs/                gunicorn + nginx logs
+/etc/systemd/system/chatbot-backend.service
+/etc/nginx/sites-enabled/chatbot.devtechguru.cloud.conf
+/usr/local/bin/chatbot-deploy      deploy/deploy.sh, invoked by CI
 ```
 
-`--timeout 120` must exceed `GEMINI_TIMEOUT_SECONDS` (60) plus retries, or gunicorn
-will kill a worker mid-stream. `--graceful-timeout 60` lets in-flight streams finish
-during a rolling deploy.
+## The nginx setting that matters
 
-## Required environment
-
-Everything in `.env.example`. These have no safe default:
-
-| Variable | Notes |
-|---|---|
-| `SECRET_KEY` | 50+ random characters, unique per environment |
-| `DATABASE_URL` | `postgres://user:pass@host:5432/db` |
-| `REDIS_URL` | Required -- rate limiting fails closed without it |
-| `GEMINI_API_KEY` | Server side only |
-| `ALLOWED_HOSTS` | Comma separated, no wildcard |
-| `CORS_ALLOWED_ORIGINS` | The frontend origin, exactly |
-| `DJANGO_SETTINGS_MODULE` | `config.settings.prod` |
-
-## Release steps
-
-```bash
-python manage.py check --deploy --settings=config.settings.prod   # must be clean
-python manage.py migrate --noinput
-python manage.py collectstatic --noinput                          # done at image build
-```
-
-Migrations run before the new image takes traffic. All current migrations are
-additive, so old and new code can run concurrently during a rolling deploy.
-
-## Probes
-
-| Probe | Path | Notes |
-|---|---|---|
-| Liveness | `/healthz/` | Never fails on a dependency; a Redis outage must not restart pods |
-| Readiness | `/readyz/` | 503 when Postgres or Redis is unreachable |
-
-## Proxy configuration
-
-Streaming breaks under a buffering proxy. nginx:
+CloudPanel's generated reverse-proxy vhost buffers responses into 256k blocks.
+For a normal app that is fine; for this one it holds the SSE stream until a buffer
+fills, so the reply arrives in one lump and progressive rendering is destroyed.
+`deploy/nginx-chatbot.devtechguru.cloud.conf` sets:
 
 ```nginx
-location /api/chat/ {
-    proxy_pass              http://backend;
-    proxy_buffering         off;
-    proxy_cache             off;
-    proxy_read_timeout      180s;
-    proxy_set_header        Connection '';
-    proxy_http_version      1.1;
-    gzip                    off;
-}
+proxy_buffering off;
+proxy_request_buffering off;
+proxy_set_header Connection "";   # SSE, not websockets
+proxy_read_timeout 300;
 ```
 
-The application already sends `X-Accel-Buffering: no`, which nginx honours; the
-explicit block is belt and braces for other proxies in the path.
+If CloudPanel ever regenerates that vhost, re-apply this file or streaming breaks.
 
-## Scaling notes
+## CI/CD
 
-- Streaming connections are long lived. Size on concurrent streams, not requests/sec.
-- Each worker holds a DB connection for `DB_CONN_MAX_AGE`. Keep
-  `workers x threads x instances` under Postgres `max_connections`, with headroom for
-  a rolling deploy.
-- Redis is a hard dependency for rate limiting. An outage means throttles cannot be
-  evaluated -- `IGNORE_EXCEPTIONS` is off deliberately so this surfaces rather than
-  silently disabling the Gemini cost ceiling.
+`.github/workflows/ci.yml` runs backend and frontend tests on every push and PR.
+On a push to `main` that passes, `deploy-backend` SSHes to the VPS and runs
+`/usr/local/bin/chatbot-deploy`, which fetches, installs, runs `check --deploy`,
+migrates, collects static, restarts the service, then polls `/readyz/` and dumps
+the journal if it never comes up.
+
+Secrets live on the `production` GitHub Environment:
+
+| Secret | Value |
+|---|---|
+| `VPS_HOST` | `72.62.124.221` |
+| `VPS_USER` | `root` |
+| `VPS_SSH_KEY` | private half of a dedicated ed25519 deploy key |
+| `VPS_KNOWN_HOSTS` | pinned host key, so CI never trusts an unknown server |
+
+The frontend does not go through Actions: the Vercel project is linked to this
+repo and builds `frontend/` itself on every push to `main`.
+
+## Manual deploy
+
+```bash
+ssh root@72.62.124.221 /usr/local/bin/chatbot-deploy
+```
+
+## Rollback
+
+```bash
+ssh root@72.62.124.221 /usr/local/bin/chatbot-deploy origin/<previous-sha>
+```
+
+Migrations are additive; no destructive operation has shipped, so rolling the code
+back does not require touching the schema.
+
+## Certificates
+
+CloudPanel issues Let's Encrypt certificates once DNS resolves:
+
+```bash
+ssh root@72.62.124.221 \
+  "clpctl lets-encrypt:install:certificate --domainName=chatbot.devtechguru.cloud"
+```
+
+This requires an `A` record for `chatbot.devtechguru.cloud` pointing at
+`72.62.124.221`. Until then the vhost serves CloudPanel's self-signed placeholder
+and browsers will refuse the connection.
+
+## Operational notes
+
+- The backend redirects plain HTTP to HTTPS (`SECURE_SSL_REDIRECT`), so a health
+  probe against `http://127.0.0.1:8020` returns 301. Probe with
+  `-H 'X-Forwarded-Proto: https'`, which is what nginx sends.
+- gunicorn `--timeout 120` must stay above `GEMINI_TIMEOUT_SECONDS` (60) plus
+  retries, or a worker is killed mid-stream.
+- No `--max-requests`: recycling a worker while a reply is streaming would
+  truncate it.

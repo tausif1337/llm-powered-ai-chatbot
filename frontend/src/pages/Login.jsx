@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 
 import { useAuth } from '../auth/AuthContext'
+import DemoCredentials from '../components/DemoCredentials'
 import ErrorBanner from '../components/ErrorBanner'
 
 export default function Login() {
@@ -18,12 +19,11 @@ export default function Login() {
     return <Navigate to={location.state?.from?.pathname || '/'} replace />
   }
 
-  async function onSubmit(event) {
-    event.preventDefault()
+  async function signIn(credentials) {
     setSubmitting(true)
     setError(null)
     try {
-      await login({ email, password })
+      await login(credentials)
       navigate(location.state?.from?.pathname || '/', { replace: true })
     } catch (loginError) {
       setError(loginError)
@@ -32,13 +32,29 @@ export default function Login() {
     }
   }
 
+  function onSubmit(event) {
+    event.preventDefault()
+    return signIn({ email, password })
+  }
+
+  // Fill the fields as well as submitting, so the user can see what was used.
+  function useDemo(credentials) {
+    setEmail(credentials.email)
+    setPassword(credentials.password)
+    return signIn(credentials)
+  }
+
   return (
     <div className="flex h-full items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <h1 className="text-xl font-semibold">Sign in</h1>
         <p className="mt-1 text-sm text-ink-2">Continue to your conversations.</p>
 
-        <form onSubmit={onSubmit} className="mt-6 space-y-4" noValidate>
+        <div className="mt-5">
+          <DemoCredentials onUse={useDemo} disabled={submitting} />
+        </div>
+
+        <form onSubmit={onSubmit} className="mt-4 space-y-4" noValidate>
           <ErrorBanner error={error} onDismiss={() => setError(null)} />
 
           <div>

@@ -3,6 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+vi.stubEnv('VITE_DEMO_EMAIL', 'demo@devtechguru.cloud')
+vi.stubEnv('VITE_DEMO_PASSWORD', 'TryTheChatbot!2026')
+
 import { tokens } from '../api/client'
 import { AuthProvider } from '../auth/AuthContext'
 import ProtectedRoute from '../components/ProtectedRoute'
@@ -54,6 +57,23 @@ describe('login', () => {
 
     expect(await screen.findByText('Chat screen')).toBeInTheDocument()
     expect(tokens.access).toBe('a')
+  })
+
+  it('signs in with the published demo credentials in one click', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      jsonResponse({ access: 'a', refresh: 'r', user: { id: '1', email: 'demo@devtechguru.cloud' } }, 200),
+    )
+    global.fetch = fetchMock
+
+    renderApp()
+    await userEvent.click(screen.getByRole('button', { name: /use demo/i }))
+
+    expect(await screen.findByText('Chat screen')).toBeInTheDocument()
+    // The fields are filled too, so the user can see what was used.
+    expect(screen.queryByLabelText('Email')).not.toBeInTheDocument()
+
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body)
+    expect(body).toEqual({ email: 'demo@devtechguru.cloud', password: 'TryTheChatbot!2026' })
   })
 
   it('shows the server message on bad credentials and stays put', async () => {

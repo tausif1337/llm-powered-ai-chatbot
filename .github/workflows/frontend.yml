@@ -1,0 +1,62 @@
+name: frontend
+
+on:
+  push:
+    branches: [main]
+    paths: ["frontend/**", ".github/workflows/frontend.yml"]
+  pull_request:
+    paths: ["frontend/**", ".github/workflows/frontend.yml"]
+
+concurrency:
+  group: frontend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests with coverage thresholds
+        run: npm run cover
+
+      - name: Build
+        run: npm run build
+        env:
+          VITE_API_BASE_URL: https://api.example.com
+
+      - name: Guard against raw HTML rendering
+        # Model output must never become live markup (PRD 7). This checks for real
+        # usage -- an import or a JSX attribute -- not the word in a comment.
+        run: |
+          failed=0
+          if grep -rnE "(from|require\()\s*['\"]rehype-raw['\"]" src/; then
+            echo "::error::rehype-raw makes model output executable. Do not add it."
+            failed=1
+          fi
+          if grep -rn "dangerouslySetInnerHTML=" src/; then
+            echo "::error::dangerouslySetInnerHTML is not permitted in this app."
+            failed=1
+          fi
+          if grep -q '"rehype-raw"' package.json; then
+            echo "::error::rehype-raw must not be a dependency."
+            failed=1
+          fi
+          [ "$failed" -eq 0 ] && echo "No raw HTML rendering found."
+          exit $failed

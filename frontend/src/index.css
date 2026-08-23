@@ -1,0 +1,52 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-surface: oklch(100% 0 0);
+  --color-surface-2: oklch(97.5% 0.003 250);
+  --color-surface-3: oklch(94% 0.005 250);
+  --color-ink: oklch(21% 0.01 250);
+  --color-ink-2: oklch(45% 0.012 250);
+  --color-line: oklch(90% 0.006 250);
+  --color-brand: oklch(55% 0.16 262);
+  --color-brand-ink: oklch(98% 0.01 262);
+  --color-danger: oklch(53% 0.19 27);
+  --color-danger-soft: oklch(96% 0.03 27);
+}
+
+@media (prefers-color-scheme: dark) {
+  @theme {
+    --color-surface: oklch(19% 0.012 255);
+    --color-surface-2: oklch(23% 0.014 255);
+    --color-surface-3: oklch(28% 0.016 255);
+    --color-ink: oklch(95% 0.005 255);
+    --color-ink-2: oklch(72% 0.012 255);
+    --color-line: oklch(33% 0.016 255);
+    --color-brand: oklch(70% 0.15 262);
+    --color-brand-ink: oklch(17% 0.02 262);
+    --color-danger: oklch(72% 0.17 27);
+    --color-danger-soft: oklch(27% 0.06 27);
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Respect a user's reduced-motion preference for the streaming indicator. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -76,7 +76,7 @@ function ConversationItem({ conversation, active, onSelect, onRename, onDelete }
         aria-current={active ? 'page' : undefined}
         // The message count is decorative; the title alone is the accessible name.
         aria-label={conversation.title}
-        className={`flex w-full items-center gap-2 rounded-lg py-2 pr-16 pl-2.5 text-left text-[13px] transition ${
+        className={`flex w-full items-center gap-2 rounded-lg py-2 pr-2 pl-2.5 text-left text-[13px] transition ${
           active
             ? 'bg-raised font-medium text-ink'
             : 'text-ink-muted hover:bg-raised/70 hover:text-ink'
@@ -91,7 +91,7 @@ function ConversationItem({ conversation, active, onSelect, onRename, onDelete }
       </button>
 
       {/* Icon actions, revealed on hover/focus so rows stay legible. */}
-      <div className="absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-0.5 opacity-0 transition group-hover/item:opacity-100 focus-within:opacity-100">
+      <div className="absolute inset-y-0 right-0 flex items-center gap-0.5 rounded-r-lg bg-gradient-to-l from-raised via-raised to-transparent pr-1 pl-5 opacity-0 transition group-hover/item:opacity-100 focus-within:opacity-100">
         <button
           type="button"
           onClick={startEditing}

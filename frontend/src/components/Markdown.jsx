@@ -78,7 +78,9 @@ const components = {
   ),
   th: ({ children, ...props }) => (
     <th
-      className="border-b border-line px-3 py-2 text-left text-[11px] font-semibold tracking-wide text-ink-muted uppercase"
+      // No uppercase transform: model tables carry meaningful casing, and it
+      // mangles inline code inside a header cell.
+      className="border-b border-line px-3 py-2 text-left text-[13px] font-semibold text-ink"
       {...props}
     >
       {children}

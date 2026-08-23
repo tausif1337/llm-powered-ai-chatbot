@@ -37,7 +37,11 @@ export default function ChatInput({ onSend, onStop, isBusy, disabled }) {
 
   return (
     <div className="border-t border-line bg-canvas/85 backdrop-blur-sm">
-      <form onSubmit={submit} className="mx-auto w-full max-w-3xl px-4 pt-3 pb-4">
+      <form
+        onSubmit={submit}
+        className="mx-auto w-full max-w-3xl px-4 pt-3 pb-4"
+        style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
+      >
         {/* One bordered surface holding the field and the action, so the
             composer reads as a single control rather than an input next to a
             detached button. */}

@@ -17,7 +17,7 @@ const SUGGESTIONS = [
 
 function EmptyState({ onPick }) {
   return (
-    <div className="mx-auto flex h-full w-full max-w-2xl flex-col justify-end px-4 pb-6">
+    <div className="mx-auto flex h-full w-full max-w-3xl flex-col justify-end px-4 pb-6">
       <div className="animate-rise">
         <h2 className="text-2xl font-semibold tracking-tight text-ink">
           What can I help you with?

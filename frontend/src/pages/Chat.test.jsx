@@ -75,7 +75,7 @@ describe('Chat screen', () => {
 
   it('shows the empty state for a new conversation', async () => {
     renderChat()
-    expect(await screen.findByRole('heading', { name: /ask anything/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /what can i help you with/i })).toBeInTheDocument()
   })
 
   it('streams a reply and renders its Markdown', async () => {
@@ -87,7 +87,7 @@ describe('Chat screen', () => {
     })
 
     renderChat()
-    await screen.findByRole('heading', { name: /ask anything/i })
+    await screen.findByRole('heading', { name: /what can i help you with/i })
 
     await userEvent.type(screen.getByLabelText('Message'), 'How do I hold state?{Enter}')
 
@@ -105,7 +105,7 @@ describe('Chat screen', () => {
     })
 
     renderChat()
-    await screen.findByRole('heading', { name: /ask anything/i })
+    await screen.findByRole('heading', { name: /what can i help you with/i })
     await userEvent.type(screen.getByLabelText('Message'), 'hi{Enter}')
 
     const sidebar = screen.getByRole('complementary', { name: 'Conversations' })
@@ -121,7 +121,7 @@ describe('Chat screen', () => {
     })
 
     renderChat()
-    await screen.findByRole('heading', { name: /ask anything/i })
+    await screen.findByRole('heading', { name: /what can i help you with/i })
     await userEvent.type(screen.getByLabelText('Message'), 'hi{Enter}')
 
     const alert = await screen.findByRole('alert')
@@ -170,7 +170,7 @@ describe('Chat screen', () => {
     })
 
     renderChat('/c/does-not-exist')
-    expect(await screen.findByRole('heading', { name: /ask anything/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /what can i help you with/i })).toBeInTheDocument()
   })
 
   it('signs the user out from the sidebar', async () => {

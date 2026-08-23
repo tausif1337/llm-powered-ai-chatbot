@@ -12,7 +12,7 @@ const messages = [
 describe('ChatWindow', () => {
   it('prompts the user when there is nothing to show', () => {
     render(<ChatWindow messages={[]} error={null} />)
-    expect(screen.getByRole('heading', { name: /ask anything/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /what can i help you with/i })).toBeInTheDocument()
   })
 
   it('exposes the transcript as a live log', () => {

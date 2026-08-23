@@ -35,6 +35,16 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+// jsdom ships no ResizeObserver; CodeBlock uses it to decide whether a block
+// actually scrolls horizontally.
+if (!globalThis.ResizeObserver) {
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+}
+
 // jsdom implements neither of these, and both are used on the chat path.
 if (!Element.prototype.scrollTo) Element.prototype.scrollTo = () => {}
 if (!navigator.clipboard) {

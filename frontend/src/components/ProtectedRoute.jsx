@@ -10,8 +10,8 @@ export default function ProtectedRoute({ children }) {
   // signed-in user to the login screen on every reload.
   if (bootstrapping) {
     return (
-      <div className="flex h-full items-center justify-center text-sm text-ink-2" role="status">
-        Loading…
+      <div className="flex h-full items-center justify-center bg-canvas" role="status">
+        <span className="animate-shimmer text-sm text-ink-faint">Loading…</span>
       </div>
     )
   }

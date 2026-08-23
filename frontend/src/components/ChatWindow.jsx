@@ -2,21 +2,49 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 
 import ErrorBanner from './ErrorBanner'
 import Message from './Message'
+import { ArrowDownIcon } from './icons'
 
 const STICK_THRESHOLD_PX = 80
 
-function EmptyState() {
+// Concrete starting points beat a blank page. These are things the app is
+// actually good at, not decoration.
+const SUGGESTIONS = [
+  'Explain Python decorators with a short example',
+  'Write a SQL query for the top 5 customers by revenue',
+  'Why does useEffect run twice in React StrictMode?',
+  'Compare REST and GraphQL in a table',
+]
+
+function EmptyState({ onPick }) {
   return (
-    <div className="flex h-full flex-col items-center justify-center px-6 text-center">
-      <h2 className="text-lg font-semibold">Ask anything</h2>
-      <p className="mt-1 max-w-sm text-sm text-ink-2">
-        Answers stream as they are generated. Code arrives syntax highlighted and ready to copy.
-      </p>
+    <div className="mx-auto flex h-full w-full max-w-2xl flex-col justify-end px-4 pb-6">
+      <div className="animate-rise">
+        <h2 className="text-2xl font-semibold tracking-tight text-ink">
+          What can I help you with?
+        </h2>
+        <p className="mt-1.5 text-sm text-ink-muted">
+          Answers stream as they are written. Code arrives highlighted and ready to copy.
+        </p>
+
+        <ul className="mt-5 grid gap-2 sm:grid-cols-2">
+          {SUGGESTIONS.map((text) => (
+            <li key={text}>
+              <button
+                type="button"
+                onClick={() => onPick?.(text)}
+                className="w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-left text-[13.5px] leading-5 text-ink-muted transition hover:border-line-strong hover:bg-raised hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                {text}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   )
 }
 
-export default function ChatWindow({ messages, error, onRetry, onDismissError }) {
+export default function ChatWindow({ messages, error, onRetry, onDismissError, onPickSuggestion }) {
   const scrollRef = useRef(null)
   const [stick, setStick] = useState(true)
 
@@ -36,6 +64,8 @@ export default function ChatWindow({ messages, error, onRetry, onDismissError })
     if (element) element.scrollTop = element.scrollHeight
   }, [messages, stick])
 
+  const empty = messages.length === 0 && !error
+
   return (
     <div className="relative min-h-0 flex-1">
       <div
@@ -46,10 +76,10 @@ export default function ChatWindow({ messages, error, onRetry, onDismissError })
         aria-live="polite"
         aria-label="Conversation"
       >
-        {messages.length === 0 && !error ? (
-          <EmptyState />
+        {empty ? (
+          <EmptyState onPick={onPickSuggestion} />
         ) : (
-          <div className="mx-auto max-w-3xl py-4">
+          <div className="mx-auto max-w-3xl py-6">
             {messages.map((message) => (
               <Message key={message.id} message={message} />
             ))}
@@ -68,8 +98,9 @@ export default function ChatWindow({ messages, error, onRetry, onDismissError })
             const element = scrollRef.current
             if (element) element.scrollTop = element.scrollHeight
           }}
-          className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full border border-line bg-surface px-3 py-1.5 text-xs shadow-sm hover:bg-surface-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs text-ink-muted shadow-lift transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
+          <ArrowDownIcon width={13} height={13} />
           Jump to latest
         </button>
       )}

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 
 import { useAuth } from '../auth/AuthContext'
+import AuthShell, { Field, inputClass, submitClass } from '../components/AuthShell'
 import ErrorBanner from '../components/ErrorBanner'
 
 export default function Register() {
@@ -33,83 +34,75 @@ export default function Register() {
   }
 
   return (
-    <div className="flex h-full items-center justify-center px-4">
-      <div className="w-full max-w-sm">
-        <h1 className="text-xl font-semibold">Create an account</h1>
-
-        <form onSubmit={onSubmit} className="mt-6 space-y-4" noValidate>
-          {!Object.keys(fieldErrors).length && (
-            <ErrorBanner error={error} onDismiss={() => setError(null)} />
-          )}
-
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium">
-              Email
-            </label>
-            <input
-              id="email"
-              type="email"
-              value={form.email}
-              required
-              autoComplete="email"
-              aria-invalid={Boolean(fieldErrors.email)}
-              onChange={update('email')}
-              className="mt-1 w-full rounded-lg border border-line bg-surface-2 px-3 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-            />
-            {fieldErrors.email && <p className="mt-1 text-xs text-danger">{fieldErrors.email}</p>}
-          </div>
-
-          <div>
-            <label htmlFor="displayName" className="block text-sm font-medium">
-              Display name <span className="text-ink-2">(optional)</span>
-            </label>
-            <input
-              id="displayName"
-              type="text"
-              value={form.displayName}
-              autoComplete="nickname"
-              onChange={update('displayName')}
-              className="mt-1 w-full rounded-lg border border-line bg-surface-2 px-3 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium">
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              value={form.password}
-              required
-              autoComplete="new-password"
-              aria-invalid={Boolean(fieldErrors.password)}
-              onChange={update('password')}
-              className="mt-1 w-full rounded-lg border border-line bg-surface-2 px-3 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-            />
-            {fieldErrors.password ? (
-              <p className="mt-1 text-xs text-danger">{fieldErrors.password}</p>
-            ) : (
-              <p className="mt-1 text-xs text-ink-2">At least 10 characters.</p>
-            )}
-          </div>
-
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full rounded-lg bg-brand px-3 py-2.5 text-sm font-medium text-brand-ink disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-          >
-            {submitting ? 'Creating…' : 'Create account'}
-          </button>
-        </form>
-
-        <p className="mt-4 text-sm text-ink-2">
+    <AuthShell
+      title="Create an account"
+      subtitle="Your conversations stay private to you."
+      footer={
+        <>
           Already have an account?{' '}
-          <Link to="/login" className="text-brand underline underline-offset-2">
+          <Link
+            to="/login"
+            className="font-medium text-accent underline decoration-accent/35 underline-offset-[3px] hover:decoration-accent"
+          >
             Sign in
           </Link>
-        </p>
-      </div>
-    </div>
+        </>
+      }
+    >
+      <form onSubmit={onSubmit} className="mt-6 space-y-4" noValidate>
+        {!Object.keys(fieldErrors).length && (
+          <ErrorBanner error={error} onDismiss={() => setError(null)} />
+        )}
+
+        <Field id="email" label="Email" error={fieldErrors.email}>
+          <input
+            id="email"
+            type="email"
+            value={form.email}
+            required
+            autoComplete="email"
+            placeholder="you@example.com"
+            aria-invalid={Boolean(fieldErrors.email)}
+            onChange={update('email')}
+            className={inputClass}
+          />
+        </Field>
+
+        <Field id="displayName" label="Display name">
+          <input
+            id="displayName"
+            type="text"
+            value={form.displayName}
+            autoComplete="nickname"
+            placeholder="Optional"
+            onChange={update('displayName')}
+            className={inputClass}
+          />
+        </Field>
+
+        <Field
+          id="password"
+          label="Password"
+          hint="At least 10 characters."
+          error={fieldErrors.password}
+        >
+          <input
+            id="password"
+            type="password"
+            value={form.password}
+            required
+            autoComplete="new-password"
+            placeholder="••••••••••"
+            aria-invalid={Boolean(fieldErrors.password)}
+            onChange={update('password')}
+            className={inputClass}
+          />
+        </Field>
+
+        <button type="submit" disabled={submitting} className={submitClass}>
+          {submitting ? 'Creating…' : 'Create account'}
+        </button>
+      </form>
+    </AuthShell>
   )
 }

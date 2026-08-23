@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 
 import { useAuth } from '../auth/AuthContext'
+import AuthShell, { Field, inputClass, submitClass } from '../components/AuthShell'
 import DemoCredentials from '../components/DemoCredentials'
 import ErrorBanner from '../components/ErrorBanner'
 
@@ -45,64 +46,58 @@ export default function Login() {
   }
 
   return (
-    <div className="flex h-full items-center justify-center px-4">
-      <div className="w-full max-w-sm">
-        <h1 className="text-xl font-semibold">Sign in</h1>
-        <p className="mt-1 text-sm text-ink-2">Continue to your conversations.</p>
-
-        <div className="mt-5">
-          <DemoCredentials onUse={useDemo} disabled={submitting} />
-        </div>
-
-        <form onSubmit={onSubmit} className="mt-4 space-y-4" noValidate>
-          <ErrorBanner error={error} onDismiss={() => setError(null)} />
-
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium">
-              Email
-            </label>
-            <input
-              id="email"
-              type="email"
-              value={email}
-              required
-              autoComplete="email"
-              onChange={(event) => setEmail(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-line bg-surface-2 px-3 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium">
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              required
-              autoComplete="current-password"
-              onChange={(event) => setPassword(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-line bg-surface-2 px-3 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full rounded-lg bg-brand px-3 py-2.5 text-sm font-medium text-brand-ink disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-          >
-            {submitting ? 'Signing in…' : 'Sign in'}
-          </button>
-        </form>
-
-        <p className="mt-4 text-sm text-ink-2">
+    <AuthShell
+      title="Sign in"
+      subtitle="Continue to your conversations."
+      footer={
+        <>
           No account?{' '}
-          <Link to="/register" className="text-brand underline underline-offset-2">
+          <Link
+            to="/register"
+            className="font-medium text-accent underline decoration-accent/35 underline-offset-[3px] hover:decoration-accent"
+          >
             Create one
           </Link>
-        </p>
+        </>
+      }
+    >
+      <div className="mt-6">
+        <DemoCredentials onUse={useDemo} disabled={submitting} />
       </div>
-    </div>
+
+      <form onSubmit={onSubmit} className="mt-4 space-y-4" noValidate>
+        <ErrorBanner error={error} onDismiss={() => setError(null)} />
+
+        <Field id="email" label="Email">
+          <input
+            id="email"
+            type="email"
+            value={email}
+            required
+            autoComplete="email"
+            placeholder="you@example.com"
+            onChange={(event) => setEmail(event.target.value)}
+            className={inputClass}
+          />
+        </Field>
+
+        <Field id="password" label="Password">
+          <input
+            id="password"
+            type="password"
+            value={password}
+            required
+            autoComplete="current-password"
+            placeholder="••••••••••"
+            onChange={(event) => setPassword(event.target.value)}
+            className={inputClass}
+          />
+        </Field>
+
+        <button type="submit" disabled={submitting} className={submitClass}>
+          {submitting ? 'Signing in…' : 'Sign in'}
+        </button>
+      </form>
+    </AuthShell>
   )
 }

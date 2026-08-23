@@ -6,6 +6,7 @@ import ChatInput from '../components/ChatInput'
 import ChatWindow from '../components/ChatWindow'
 import ErrorBanner from '../components/ErrorBanner'
 import Sidebar from '../components/Sidebar'
+import { MenuIcon } from '../components/icons'
 import { useChat } from '../hooks/useChat'
 import { useConversations } from '../hooks/useConversations'
 
@@ -87,7 +88,7 @@ export default function Chat() {
   )
 
   return (
-    <div className="flex h-full">
+    <div className="flex h-full bg-canvas">
       <Sidebar
         conversations={conversations}
         activeId={conversationId}
@@ -107,18 +108,19 @@ export default function Chat() {
       />
 
       <main className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center gap-2 border-b border-line px-4 py-2.5 md:hidden">
+        <header className="flex items-center gap-1.5 border-b border-line bg-surface px-2 py-2 md:hidden">
           <button
             type="button"
             onClick={() => setSidebarOpen(true)}
             aria-label="Open sidebar"
-            className="rounded-lg border border-line px-2.5 py-1.5 text-sm"
+            className="flex size-9 items-center justify-center rounded-lg text-ink-muted transition hover:bg-raised hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            ☰
+            <MenuIcon />
           </button>
-          <span className="truncate text-sm font-medium">
+          <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-ink">
             {conversations.find((item) => item.id === conversationId)?.title ?? 'New conversation'}
           </span>
+          <span className="size-9 shrink-0" aria-hidden="true" />
         </header>
 
         {loadError && (
@@ -133,6 +135,7 @@ export default function Chat() {
           error={error}
           onRetry={retry}
           onDismissError={clearError}
+          onPickSuggestion={send}
         />
 
         <ChatInput onSend={send} onStop={stop} isBusy={isBusy} />

@@ -7,6 +7,11 @@ React + Tailwind · Django + DRF · PostgreSQL · Redis · Google Gemini
 
 Built to the spec in `LLM_Powered_AI_Chatbot_PRD.pdf`.
 
+**Live:** <https://llm-powered-ai-chatbot-tausifs-projects.vercel.app>
+
+The frontend is deployed. The backend is not yet — sign-in will fail until it is.
+`render.yaml` is a one-click blueprint; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
 ## What it does
 
 - Register, sign in, sign out; the session survives a reload

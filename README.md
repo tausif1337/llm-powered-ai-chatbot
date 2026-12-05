@@ -5,12 +5,15 @@ code, persistent per-user conversations.
 
 React + Tailwind · Django + DRF · PostgreSQL · Redis · Google Gemini
 
-Built to the spec in `LLM_Powered_AI_Chatbot_PRD.pdf`.
+Built to the spec in [docs/LLM_Powered_AI_Chatbot_PRD.pdf](docs/LLM_Powered_AI_Chatbot_PRD.pdf).
+New to the code? Start with the [Beginner Guidebook](docs/Beginner_Guidebook.pdf).
 
-**Live:** <https://llm-powered-ai-chatbot-tausifs-projects.vercel.app>
+**Live:** <https://chatbot.technicalbind.com>
 
-The frontend is deployed. The backend is not yet — sign-in will fail until it is.
-`render.yaml` is a one-click blueprint; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+The frontend is live on Vercel. The backend runs on a VPS behind
+`https://chatbot.devtechguru.cloud`, but that domain has no DNS record yet, so
+sign-in on the live site fails until one is added. See
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#certificates).
 
 ## What it does
 
@@ -25,10 +28,12 @@ The frontend is deployed. The backend is not yet — sign-in will fail until it 
 ## Repository layout
 
 ```
-backend/    Django + DRF API, Gemini service layer, streaming endpoint
-frontend/   React SPA
-docs/       architecture, security, runbook, deployment, testing, ADRs
-render.yaml Render blueprint for the backend
+backend/             Django + DRF API, Gemini service layer, streaming endpoint
+frontend/            React SPA
+docs/                architecture, security, runbook, deployment, testing, ADRs
+deploy/              VPS deploy script, systemd unit, nginx vhost
+.github/workflows/   CI: tests on every push, backend deploy on main
+docker-compose.yml   Postgres + Redis + backend for local development
 ```
 
 Start with [backend/README.md](backend/README.md) and [frontend/README.md](frontend/README.md).
@@ -83,9 +88,9 @@ Design decisions and their tradeoffs are recorded in [docs/adr/](docs/adr/).
 ## Tests
 
 ```bash
-cd backend  && make test         # 61 tests
+cd backend  && make test         # 64 tests (plus 4 integration tests, skipped without a key)
 cd backend  && make integration  # contract tests against the real Gemini API
-cd frontend && npm test          # 91 tests
+cd frontend && npm test          # 99 tests
 ```
 
 The integration tests exist because the unit suite stubs the SDK and so cannot catch
@@ -94,7 +99,9 @@ a parameter the *model* rejects. That is not hypothetical — see
 
 ## Deployment
 
-Frontend on Vercel, backend on Render. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+Frontend on Vercel, which builds `frontend/` on every push to `main`. Backend on a
+VPS: gunicorn with uvicorn workers under systemd, behind nginx. CI deploys it over
+SSH after the tests pass on `main`. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 Vercel does not host the backend: the chat endpoint holds a connection open for the
 length of a generation, and it depends on Redis and a persistent Postgres connection.

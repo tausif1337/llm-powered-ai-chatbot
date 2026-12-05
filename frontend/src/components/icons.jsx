@@ -49,6 +49,10 @@ export const MenuIcon = (p) => (
   <svg {...base} {...p}><path d="M3.5 6h13M3.5 10h13M3.5 14h13" /></svg>
 )
 
+export const SidebarIcon = (p) => (
+  <svg {...base} {...p}><rect x="3" y="3.75" width="14" height="12.5" rx="2" /><path d="M8 3.75v12.5" /></svg>
+)
+
 export const CloseIcon = (p) => (
   <svg {...base} {...p}><path d="m5.5 5.5 9 9M14.5 5.5l-9 9" /></svg>
 )

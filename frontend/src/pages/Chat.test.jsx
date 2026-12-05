@@ -173,6 +173,29 @@ describe('Chat screen', () => {
     expect(await screen.findByRole('heading', { name: /what can i help you with/i })).toBeInTheDocument()
   })
 
+  it('collapses and expands the sidebar, and remembers the choice', async () => {
+    const { unmount } = renderChat()
+    let sidebar = screen.getByRole('complementary', { name: 'Conversations' })
+    await within(sidebar).findByRole('button', { name: 'React hooks' })
+
+    const collapse = within(sidebar).getByRole('button', { name: 'Collapse sidebar' })
+    expect(collapse).toHaveAttribute('aria-expanded', 'true')
+    await userEvent.click(collapse)
+
+    const expand = within(sidebar).getByRole('button', { name: 'Expand sidebar' })
+    expect(expand).toHaveAttribute('aria-expanded', 'false')
+    // The icon-only button keeps its accessible name in the rail.
+    expect(within(sidebar).getByRole('button', { name: 'New conversation' })).toBeInTheDocument()
+
+    // A fresh visit starts collapsed.
+    unmount()
+    renderChat()
+    sidebar = screen.getByRole('complementary', { name: 'Conversations' })
+    await within(sidebar).findByRole('button', { name: 'React hooks' })
+    await userEvent.click(within(sidebar).getByRole('button', { name: 'Expand sidebar' }))
+    expect(within(sidebar).getByRole('button', { name: 'Collapse sidebar' })).toBeInTheDocument()
+  })
+
   it('signs the user out from the sidebar', async () => {
     renderChat()
     const sidebar = screen.getByRole('complementary', { name: 'Conversations' })

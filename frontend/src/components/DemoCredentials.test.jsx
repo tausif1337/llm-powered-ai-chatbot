@@ -4,13 +4,13 @@ import { describe, expect, it, vi } from 'vitest'
 
 import DemoCredentials, { getDemoCredentials } from './DemoCredentials'
 
-vi.stubEnv('VITE_DEMO_EMAIL', 'demo@devtechguru.cloud')
+vi.stubEnv('VITE_DEMO_EMAIL', 'demo@technicalbind.com')
 vi.stubEnv('VITE_DEMO_PASSWORD', 'TryTheChatbot!2026')
 
 describe('DemoCredentials', () => {
   it('publishes the credentials so they can be read or copied', () => {
     render(<DemoCredentials onUse={vi.fn()} />)
-    expect(screen.getByText('demo@devtechguru.cloud')).toBeInTheDocument()
+    expect(screen.getByText('demo@technicalbind.com')).toBeInTheDocument()
     expect(screen.getByText('TryTheChatbot!2026')).toBeInTheDocument()
   })
 
@@ -19,7 +19,7 @@ describe('DemoCredentials', () => {
     render(<DemoCredentials onUse={onUse} />)
     await userEvent.click(screen.getByRole('button', { name: /use demo/i }))
     expect(onUse).toHaveBeenCalledWith({
-      email: 'demo@devtechguru.cloud',
+      email: 'demo@technicalbind.com',
       password: 'TryTheChatbot!2026',
     })
   })
@@ -36,7 +36,7 @@ describe('DemoCredentials', () => {
 
   it('exposes the parsed credentials', () => {
     expect(getDemoCredentials()).toEqual({
-      email: 'demo@devtechguru.cloud',
+      email: 'demo@technicalbind.com',
       password: 'TryTheChatbot!2026',
     })
   })

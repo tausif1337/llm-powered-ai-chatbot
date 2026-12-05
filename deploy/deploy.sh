@@ -39,10 +39,10 @@ systemctl restart "$SERVICE"
 
 echo "==> waiting for health"
 for i in $(seq 1 30); do
-  if curl -fsS --max-time 5 -H 'X-Forwarded-Proto: https' -H 'Host: chatbot.devtechguru.cloud' \
+  if curl -fsS --max-time 5 -H 'X-Forwarded-Proto: https' -H 'Host: chatbot-api.technicalbind.com' \
        http://127.0.0.1:8020/readyz/ >/dev/null 2>&1; then
     echo "==> healthy after ${i}s"
-    curl -s -H 'X-Forwarded-Proto: https' -H 'Host: chatbot.devtechguru.cloud' http://127.0.0.1:8020/readyz/
+    curl -s -H 'X-Forwarded-Proto: https' -H 'Host: chatbot-api.technicalbind.com' http://127.0.0.1:8020/readyz/
     echo
     exit 0
   fi

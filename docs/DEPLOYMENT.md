@@ -5,7 +5,7 @@ Frontend on Vercel, backend on a VPS. The two halves deploy independently.
 | Piece | Where | URL |
 |---|---|---|
 | Frontend | Vercel (auto-deploys from `main`, root dir `frontend/`) | https://chatbot.technicalbind.com |
-| Backend + DB | VPS `72.62.124.221` | https://chatbot.devtechguru.cloud |
+| Backend + DB | VPS `72.62.124.221` | https://chatbot-api.technicalbind.com |
 
 ## Why the backend is not containerised
 
@@ -31,7 +31,7 @@ thread for the whole generation.
 /home/chatbot/app/.venv            virtualenv
 /home/chatbot/logs/                gunicorn + nginx logs
 /etc/systemd/system/chatbot-backend.service
-/etc/nginx/sites-enabled/chatbot.devtechguru.cloud.conf
+/etc/nginx/sites-enabled/chatbot-api.technicalbind.com.conf
 /usr/local/bin/chatbot-deploy      deploy/deploy.sh, invoked by CI
 ```
 
@@ -40,7 +40,7 @@ thread for the whole generation.
 CloudPanel's generated reverse-proxy vhost buffers responses into 256k blocks.
 For a normal app that is fine; for this one it holds the SSE stream until a buffer
 fills, so the reply arrives in one lump and progressive rendering is destroyed.
-`deploy/nginx-chatbot.devtechguru.cloud.conf` sets:
+`deploy/nginx-chatbot-api.technicalbind.com.conf` sets:
 
 ```nginx
 proxy_buffering off;
@@ -92,10 +92,10 @@ CloudPanel issues Let's Encrypt certificates once DNS resolves:
 
 ```bash
 ssh root@72.62.124.221 \
-  "clpctl lets-encrypt:install:certificate --domainName=chatbot.devtechguru.cloud"
+  "clpctl lets-encrypt:install:certificate --domainName=chatbot-api.technicalbind.com"
 ```
 
-This requires an `A` record for `chatbot.devtechguru.cloud` pointing at
+This requires an `A` record for `chatbot-api.technicalbind.com` pointing at
 `72.62.124.221`. Until then the vhost serves CloudPanel's self-signed placeholder
 and browsers will refuse the connection.
 

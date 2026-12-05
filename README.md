@@ -11,7 +11,7 @@ New to the code? Start with the [Beginner Guidebook](docs/Beginner_Guidebook.pdf
 **Live:** <https://chatbot.technicalbind.com>
 
 The frontend is live on Vercel. The backend runs on a VPS behind
-`https://chatbot.devtechguru.cloud`, but that domain has no DNS record yet, so
+`https://chatbot-api.technicalbind.com`, but that domain has no DNS record yet, so
 sign-in on the live site fails until one is added. See
 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#certificates).
 

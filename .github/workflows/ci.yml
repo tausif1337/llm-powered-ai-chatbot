@@ -106,7 +106,7 @@ jobs:
     # the deploy secrets out of every other job.
     environment:
       name: production
-      url: https://chatbot.devtechguru.cloud
+      url: https://chatbot-api.technicalbind.com
 
     steps:
       - name: install ssh key
@@ -131,7 +131,7 @@ jobs:
       - name: verify live
         run: |
           for i in $(seq 1 20); do
-            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 https://chatbot.devtechguru.cloud/readyz/ || true)
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 https://chatbot-api.technicalbind.com/readyz/ || true)
             if [ "$code" = "200" ]; then echo "live and ready"; exit 0; fi
             echo "  attempt $i: HTTP $code"; sleep 5
           done

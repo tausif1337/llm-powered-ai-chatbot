@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.stubEnv('VITE_DEMO_EMAIL', 'demo@devtechguru.cloud')
+vi.stubEnv('VITE_DEMO_EMAIL', 'demo@technicalbind.com')
 vi.stubEnv('VITE_DEMO_PASSWORD', 'TryTheChatbot!2026')
 
 import { tokens } from '../api/client'
@@ -61,7 +61,7 @@ describe('login', () => {
 
   it('signs in with the published demo credentials in one click', async () => {
     const fetchMock = vi.fn().mockResolvedValue(
-      jsonResponse({ access: 'a', refresh: 'r', user: { id: '1', email: 'demo@devtechguru.cloud' } }, 200),
+      jsonResponse({ access: 'a', refresh: 'r', user: { id: '1', email: 'demo@technicalbind.com' } }, 200),
     )
     global.fetch = fetchMock
 
@@ -73,7 +73,7 @@ describe('login', () => {
     expect(screen.queryByLabelText('Email')).not.toBeInTheDocument()
 
     const body = JSON.parse(fetchMock.mock.calls[0][1].body)
-    expect(body).toEqual({ email: 'demo@devtechguru.cloud', password: 'TryTheChatbot!2026' })
+    expect(body).toEqual({ email: 'demo@technicalbind.com', password: 'TryTheChatbot!2026' })
   })
 
   it('shows the server message on bad credentials and stays put', async () => {

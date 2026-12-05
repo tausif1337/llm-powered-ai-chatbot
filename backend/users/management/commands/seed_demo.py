@@ -13,7 +13,7 @@ from conversations.models import Conversation
 
 User = get_user_model()
 
-DEFAULT_EMAIL = "demo@devtechguru.cloud"
+DEFAULT_EMAIL = "demo@technicalbind.com"
 DEFAULT_PASSWORD = "TryTheChatbot!2026"
 
 
